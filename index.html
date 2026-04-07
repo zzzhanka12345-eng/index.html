@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aqyldy Campus</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #2c5364);
+    color: white;
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+}
+
+.nav button {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.container {
+    padding: 15px;
+}
+
+.card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.03);
+}
+
+.btn {
+    background: #00c6ff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    margin-top: 10px;
+}
+
+.section {
+    display: none;
+}
+.active {
+    display: block;
+}
+</style>
+</head>
+
+<body>
+
+<header>🎓 Aqyldy Campus</header>
+
+<div class="nav">
+    <button onclick="showSection('schedule')">📅 Кесте</button>
+    <button onclick="showSection('food')">🍔 Асхана</button>
+    <button onclick="showSection('news')">📢 Жаңалық</button>
+    <button onclick="showSection('faq')">🧠 FAQ</button>
+</div>
+
+<div class="container">
+
+<!-- 📅 SCHEDULE -->
+<div id="schedule" class="section active">
+    <div class="card">
+        <h3>📅 Сабақ кестесі</h3>
+        <p id="lesson"></p>
+        <p id="timer"></p>
+    </div>
+</div>
+
+<!-- 🍔 FOOD -->
+<div id="food" class="section">
+    <div class="card">
+        <h3>🍔 Асхана мәзірі</h3>
+        <p>Самса – 350 тг</p>
+        <p>Манты – 900 тг</p>
+        <p>Пирожки – 250 тг</p>
+        <button class="btn" onclick="alert('Рақмет!')">👍 Бағалау</button>
+    </div>
+</div>
+
+<!-- 📢 NEWS -->
+<div id="news" class="section">
+    <div class="card">
+        <h3>📢 Жаңалықтар</h3>
+        <p>📌 Ертең демалыс</p>
+        <p>📌 Хакатон басталды</p>
+    </div>
+</div>
+
+<!-- 🧠 FAQ -->
+<div id="faq" class="section">
+    <div class="card">
+        <h3>🧠 Сұрақ-жауап</h3>
+        <button class="btn" onclick="answer('stip')">Стипендия?</button>
+        <button class="btn" onclick="answer('dek')">Деканат?</button>
+        <p id="ans"></p>
+    </div>
+</div>
+
+</div>
+
+<script>
+// TAB SWITCH
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// FAQ
+function answer(type) {
+    let text = "";
+    if(type === "stip"){
+        text = "Стипендия 25-не дейін түседі.";
+    } else {
+        text = "Деканат 2-қабатта.";
+    }
+    document.getElementById("ans").innerText = text;
+}
+
+// 📅 САБАҚ ЛОГИКАСЫ
+const schedule = [
+    {name: "Математикалық талдау 2", start: "09:00", end: "09:50"},
+    {name: "Деректер қорын басқару", start: "10:00", end: "10:50"},
+    {name: "Философия", start: "11:00", end: "11:50"}
+];
+
+function checkLesson() {
+    const now = new Date();
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+
+    let found = false;
+
+    schedule.forEach(lesson => {
+        const [sh, sm] = lesson.start.split(":").map(Number);
+        const [eh, em] = lesson.end.split(":").map(Number);
+
+        const start = sh * 60 + sm;
+        const end = eh * 60 + em;
+
+        // Қазіргі сабақ
+        if (currentTime >= start && currentTime <= end) {
+            document.getElementById("lesson").innerText =
+                "📖 Қазір: " + lesson.name;
+
+            const minutesLeft = end - currentTime;
+            document.getElementById("timer").innerText =
+                "⏳ Аяқталуына: " + minutesLeft + " мин";
+
+            found = true;
+        }
+
+        // 10 минут қалғанда
+        if (currentTime === start - 10) {
+            alert("⚠️ 10 минуттан кейін " + lesson.name + " басталады!");
+        }
+    });
+
+    if (!found) {
+        document.getElementById("lesson").innerText =
+            "😴 Қазір сабақ жоқ";
+        document.getElementById("timer").innerText = "";
+    }
+}
+
+// әр минут сайын
+setInterval(checkLesson, 60000);
+checkLesson();
+</script>
+
+</body>
+</html>
